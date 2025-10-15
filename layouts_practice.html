@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Layouts</title>
+    <style>
+        * {
+            margin: 0px;
+            padding: 0px;
+            font-family: Arial;
+            box-shadow: border-box;
+
+        }
+
+        #logo-nav-div {
+            width: 100%;
+            min-height: 50px;
+            background-color: lightgray;
+            margin-bottom: 10px;
+        }
+
+        #logo-div {
+            width: 50%;
+            min-height: 50px;
+            background-color: gray;
+            float: left;
+            line-height: 50px;
+
+
+        }
+
+        #nav-div {
+            width: 50%;
+            min-height: 50px;
+            background-color: gray;
+            float: right;
+            line-height: 50px;
+
+        }
+
+        .clearfix::after {
+            content: "";
+            display: block;
+            clear: both;
+        }
+
+        #header-banner-div {
+            width: 100%;
+            min-height: 100px;
+            background-color: lightgray;
+            text-align: center;
+            line-height: 100px;
+            margin-bottom: 10px;
+        }
+
+        #intro-div {
+            width: 100%;
+            min-height: 80px;
+            background-color: lightgrey;
+            text-align: center;
+            line-height: 80px;
+            margin-bottom: 10px;
+        }
+
+        #main-div {
+            width: 100%;
+            min-height: 400px;
+            margin-bottom: 10px;
+
+        }
+
+        #main-div .box {
+            width: 30%;
+            min-height: 400px;
+            background-color: lightgrey;
+            float: left;
+            text-align: center;
+            line-height: 400px;
+        }
+
+        #main-div .box:nth-child(2) {
+            margin-left: 5%;
+            margin-right: 5%;
+        }
+
+        #footer-div {
+            width: 100%;
+            min-height: 50px;
+            background-color: lightgrey;
+            text-align: center;
+            line-height: 50px;
+        }
+
+        #wrapper-div {
+            width: 100%;
+            margin: auto;
+
+        }
+    </style>
+</head>
+
+<body>
+    <div id="wrapper-div">
+        <div id="logo-nav-div" class="clearfix">
+            <div id="logo-div">
+                Logo
+            </div>
+            <div id="nav-div">
+                Navigation
+            </div>
+        </div>
+    </div>
+    <div id="header-banner-div">
+        Header/banner
+    </div>
+    <div id="intro-div">
+        Intro Text
+    </div>
+    <div id="main-div" class="clearfix">
+        <div class="box">
+            box1
+        </div>
+        <div class="box">
+            box2
+        </div>
+        <div class="box">
+            box3
+        </div>
+    </div>
+    <div id="footer-div">
+        Footer
+    </div>
+    </div>
+
+</body>
+
+</html>
