@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthBot - AI Disease Awareness Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <h1>HealthBot</h1>
+                </div>
+                <div class="status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">AI Assistant Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Chat Container -->
+        <main class="chat-container">
+            <!-- Disease Quick Links -->
+            <div class="quick-links">
+                <h3><i class="fas fa-lightning-bolt"></i> Quick Disease Info</h3>
+                <div class="links-grid">
+                    <button class="quick-btn" data-disease="covid19">
+                        <i class="fas fa-virus"></i>
+                        COVID-19
+                    </button>
+                    <button class="quick-btn" data-disease="diabetes">
+                        <i class="fas fa-heartbeat"></i>
+                        Diabetes
+                    </button>
+                    <button class="quick-btn" data-disease="hypertension">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Hypertension
+                    </button>
+                    <button class="quick-btn" data-disease="flu">
+                        <i class="fas fa-thermometer-half"></i>
+                        Influenza
+                    </button>
+                    <button class="quick-btn" data-disease="malaria">
+                        <i class="fas fa-bug"></i>
+                        Malaria
+                    </button>
+                    <button class="quick-btn" data-disease="tuberculosis">
+                        <i class="fas fa-lungs"></i>
+                        Tuberculosis
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender">HealthBot AI</span>
+                            <span class="timestamp">Just now</span>
+                        </div>
+                        <div class="message-text">
+                            <p>👋 Hello! I'm your AI-powered public health assistant. I can help you learn about:</p>
+                            <ul>
+                                <li>Disease symptoms and causes</li>
+                                <li>Prevention methods</li>
+                                <li>Treatment options</li>
+                                <li>Health recommendations</li>
+                            </ul>
+                            <p>Ask me anything about diseases or click the quick links above!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Ask about symptoms, diseases, or prevention methods...">
+                    <button id="sendButton" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-suggestions">
+                    <button class="suggestion-btn">"What are symptoms of fever?"</button>
+                    <button class="suggestion-btn">"How to prevent diabetes?"</button>
+                    <button class="suggestion-btn">"Tell me about vaccination"</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Emergency Notice -->
+        <div class="emergency-notice">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Emergency? Call your local emergency number immediately. This bot provides information only.</span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-sync-alt fa-spin"></i>
+            <p>AI is thinking...</p>
+        </div>
+    </div>
+
+    <script>
+        class HealthChatbot {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.loadingOverlay = document.getElementById('loadingOverlay');
+
+                this.initializeEventListeners();
+                this.diseaseDatabase = this.initializeDiseaseDatabase();
+            }
+
+            initializeEventListeners() {
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+
+                // Quick disease buttons
+                document.querySelectorAll('.quick-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const disease = e.currentTarget.dataset.disease;
+                        this.handleQuickQuery(disease);
+                    });
+                });
+
+                // Suggestion buttons
+                document.querySelectorAll('.suggestion-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.messageInput.value = e.target.textContent.replace(/['"]/g, '');
+                        this.sendMessage();
+                    });
+                });
+            }
+
+            initializeDiseaseDatabase() {
+                return {
+                    covid19: {
+                        name: "COVID-19",
+                        symptoms: ["Fever", "Cough", "Shortness of breath", "Loss of taste/smell", "Fatigue", "Body aches"],
+                        prevention: ["Wear masks", "Social distancing", "Hand hygiene", "Vaccination", "Avoid crowds"],
+                        treatment: "Consult healthcare provider for appropriate treatment based on severity"
+                    },
+                    diabetes: {
+                        name: "Diabetes",
+                        symptoms: ["Excessive thirst", "Frequent urination", "Fatigue", "Blurred vision", "Slow healing wounds"],
+                        prevention: ["Healthy diet", "Regular exercise", "Weight management", "Regular check-ups"],
+                        treatment: "Blood sugar monitoring, medication, lifestyle changes - consult endocrinologist"
+                    },
+                    hypertension: {
+                        name: "Hypertension (High Blood Pressure)",
+                        symptoms: ["Often no symptoms", "Headaches", "Dizziness", "Chest pain", "Shortness of breath"],
+                        prevention: ["Low sodium diet", "Regular exercise", "Stress management", "Limit alcohol", "No smoking"],
+                        treatment: "Lifestyle changes, blood pressure medications - consult cardiologist"
+                    },
+                    flu: {
+                        name: "Influenza (Flu)",
+                        symptoms: ["Fever", "Chills", "Muscle aches", "Cough", "Congestion", "Headache"],
+                        prevention: ["Annual flu vaccination", "Hand hygiene", "Avoid sick people", "Boost immunity"],
+                        treatment: "Rest, fluids, antiviral medications if prescribed early"
+                    },
+                    malaria: {
+                        name: "Malaria",
+                        symptoms: ["Fever", "Chills", "Headache", "Nausea", "Vomiting", "Muscle pain"],
+                        prevention: ["Mosquito nets", "Insect repellent", "Antimalarial drugs in endemic areas"],
+                        treatment: "Antimalarial medications - immediate medical attention required"
+                    },
+                    tuberculosis: {
+                        name: "Tuberculosis (TB)",
+                        symptoms: ["Persistent cough", "Chest pain", "Coughing blood", "Fever", "Night sweats", "Weight loss"],
+                        prevention: ["BCG vaccination", "Avoid close contact with TB patients", "Good ventilation"],
+                        treatment: "Long-term antibiotic treatment - must complete full course"
+                    }
+                };
+            }
+
+            sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                this.addUserMessage(message);
+                this.messageInput.value = '';
+                this.showLoading();
+
+                setTimeout(() => {
+                    const response = this.generateResponse(message);
+                    this.hideLoading();
+                    this.addBotMessage(response);
+                }, 1500);
+            }
+
+            handleQuickQuery(diseaseKey) {
+                const disease = this.diseaseDatabase[diseaseKey];
+                if (disease) {
+                    this.showLoading();
+                    setTimeout(() => {
+                        this.hideLoading();
+                        this.addBotMessage(this.formatDiseaseInfo(disease));
+                    }, 1000);
+                }
+            }
+
+            generateResponse(message) {
+                const lowerMessage = message.toLowerCase();
+
+                // Check for specific disease mentions
+                for (const [key, disease] of Object.entries(this.diseaseDatabase)) {
+                    if (lowerMessage.includes(key) || lowerMessage.includes(disease.name.toLowerCase())) {
+                        return this.formatDiseaseInfo(disease);
+                    }
+                }
+
+                // Symptom-based responses
+                if (lowerMessage.includes('fever')) {
+                    return this.createSymptomResponse('fever', ['COVID-19', 'Flu', 'Malaria']);
+                } else if (lowerMessage.includes('cough')) {
+                    return this.createSymptomResponse('cough', ['COVID-19', 'Tuberculosis', 'Flu']);
+                } else if (lowerMessage.includes('prevent') || lowerMessage.includes('prevention')) {
+                    return this.createPreventionResponse();
+                } else if (lowerMessage.includes('vaccine') || lowerMessage.includes('vaccination')) {
+                    return this.createVaccinationResponse();
+                } else if (lowerMessage.includes('emergency')) {
+                    return this.createEmergencyResponse();
+                }
+
+                return this.createDefaultResponse();
+            }
+
+            formatDiseaseInfo(disease) {
+                return `
+                    <div class="disease-info">
+                        <h3>🏥 ${disease.name}</h3>
+                        
+                        <div class="info-section">
+                            <h4>📋 Common Symptoms:</h4>
+                            <ul>
+                                ${disease.symptoms.map(symptom => `<li>${symptom}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="info-section">
+                            <h4>🛡️ Prevention:</h4>
+                            <ul>
+                                ${disease.prevention.map(prev => `<li>${prev}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="info-section">
+                            <h4>💊 Treatment:</h4>
+                            <p>${disease.treatment}</p>
+                        </div>
+
+                        <div class="disclaimer">
+                            
+                        </div>
+                    </div>
+                `;
+            }
+
+            createSymptomResponse(symptom, relatedDiseases) {
+                return `
+                    <div class="symptom-response">
+                        <h3>🌡️ About ${symptom.charAt(0).toUpperCase() + symptom.slice(1)}</h3>
+                        <p>${symptom.charAt(0).toUpperCase() + symptom.slice(1)} can be associated with several conditions including:</p>
+                        <ul>
+                            ${relatedDiseases.map(disease => `<li>${disease}</li>`).join('')}
+                        </ul>
+                        <p>If you're experiencing persistent ${symptom}, please consult a healthcare professional for proper evaluation.</p>
+                    </div>
+                `;
+            }
+
+            createPreventionResponse() {
+                return `
+                    <div class="prevention-tips">
+                        <h3>🛡️ General Disease Prevention Tips</h3>
+                        <ul>
+                            <li><strong>Hand Hygiene:</strong> Wash hands frequently with soap and water</li>
+                            <li><strong>Vaccination:</strong> Stay up-to-date with recommended vaccines</li>
+                            <li><strong>Healthy Diet:</strong> Eat balanced meals rich in vitamins and minerals</li>
+                            <li><strong>Regular Exercise:</strong> Maintain physical activity to boost immunity</li>
+                            <li><strong>Adequate Sleep:</strong> Get 7-9 hours of quality sleep</li>
+                            <li><strong>Stress Management:</strong> Practice relaxation techniques</li>
+                            <li><strong>Avoid Smoking:</strong> Don't smoke and avoid secondhand smoke</li>
+                            <li><strong>Safe Practices:</strong> Practice safe food handling and water consumption</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            createVaccinationResponse() {
+                return `
+                    <div class="vaccination-info">
+                        <h3>💉 Vaccination Information</h3>
+                        <p>Vaccines are one of the most effective tools for preventing diseases. Here are key points:</p>
+                        <ul>
+                            <li><strong>How they work:</strong> Train your immune system to recognize and fight specific diseases</li>
+                            <li><strong>Safety:</strong> Extensively tested and monitored for safety</li>
+                            <li><strong>Community protection:</strong> Help protect others through herd immunity</li>
+                            <li><strong>Schedule:</strong> Follow recommended vaccination schedules for optimal protection</li>
+                        </ul>
+                        <p>Consult your healthcare provider about which vaccines are recommended for you based on age, health status, and risk factors.</p>
+                    </div>
+                `;
+            }
+
+            createEmergencyResponse() {
+                return `
+                    <div class="emergency-response">
+                        <h3>🚨 Emergency Situations</h3>
+                        <div class="emergency-warning">
+                            <p><strong>If you're experiencing a medical emergency, call your local emergency number immediately!</strong></p>
+                        </div>
+                        <h4>Seek immediate medical attention for:</h4>
+                        <ul>
+                            <li>Difficulty breathing or shortness of breath</li>
+                            <li>Chest pain or pressure</li>
+                            <li>Severe allergic reactions</li>
+                            <li>Loss of consciousness</li>
+                            <li>Severe bleeding</li>
+                            <li>Signs of stroke (face drooping, arm weakness, speech difficulty)</li>
+                            <li>High fever with severe symptoms</li>
+                        </ul>
+                        <p>This chatbot provides information only and cannot replace emergency medical services.</p>
+                    </div>
+                `;
+            }
+
+            createDefaultResponse() {
+                return `
+                    <div class="default-response">
+                        <p>I'd be happy to help you with health information! I can assist with:</p>
+                        <ul>
+                            <li>Information about specific diseases</li>
+                            <li>Symptoms and their possible causes</li>
+                            <li>Prevention strategies</li>
+                            <li>General health recommendations</li>
+                        </ul>
+                        <p>Try asking about a specific disease, symptom, or health topic. You can also use the quick links above for common conditions!</p>
+                    </div>
+                `;
+            }
+
+            addUserMessage(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user-message';
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender">You</span>
+                            <span class="timestamp">${this.getCurrentTime()}</span>
+                        </div>
+                        <div class="message-text">
+                            <p>${message}</p>
+                        </div>
+                    </div>
+                    <div class="message-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                `;
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            addBotMessage(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message bot-message';
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="sender">HealthBot AI</span>
+                            <span class="timestamp">${this.getCurrentTime()}</span>
+                        </div>
+                        <div class="message-text">
+                            ${message}
+                        </div>
+                    </div>
+                `;
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            showLoading() {
+                this.loadingOverlay.style.display = 'flex';
+            }
+
+            hideLoading() {
+                this.loadingOverlay.style.display = 'none';
+            }
+
+            getCurrentTime() {
+                return new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            scrollToBottom() {
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+        }
+
+        // Initialize the chatbot when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new HealthChatbot();
+        });
+    </script>
+</body>
+
+</html>
